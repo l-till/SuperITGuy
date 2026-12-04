@@ -1,7 +1,7 @@
 [gd_scene format=3 uid="uid://uwc4mbjab35q"]
 
-[ext_resource type="Script" uid="uid://cak5vpn232c6x" path="res://ui/title.gd" id="1_r080e"]
-[ext_resource type="Texture2D" uid="uid://b2gu5qsi4stj0" path="res://assets/Retro Pixel-Art IT Server Room.png" id="2_8lx1x"]
+[ext_resource type="Script" uid="uid://cak5vpn232c6x" path="res://menu/title.gd" id="1_r080e"]
+[ext_resource type="Texture2D" uid="uid://b2gu5qsi4stj0" path="res://menu/menu_assets/Retro Pixel-Art IT Server Room.png" id="2_8lx1x"]
 [ext_resource type="FontFile" uid="uid://d117vdibr588y" path="res://assets/Kenney Thick.ttf" id="3_w56uq"]
 [ext_resource type="AudioStream" uid="uid://b8udxvurnlmw3" path="res://assets/audio/852701__logicmoon__neon-bleed.wav" id="5_p8fhk"]
 
@@ -75,7 +75,7 @@ grow_horizontal = 2
 grow_vertical = 2
 script = ExtResource("1_r080e")
 
-[node name="TextureRect" type="TextureRect" parent="." unique_id=1804819177]
+[node name="Backdrop" type="TextureRect" parent="." unique_id=1804819177]
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0

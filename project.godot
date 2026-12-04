@@ -14,8 +14,8 @@ compatibility/default_parent_skeleton_in_mesh_instance_3d=true
 
 [application]
 
-config/name="Super IT Guy"
-run/main_scene="res://ui/title.tscn"
+config/name="Super IT Guy ZX"
+run/main_scene="uid://uwc4mbjab35q"
 config/features=PackedStringArray("4.7", "Forward Plus")
 config/icon="res://assets/icon.svg"
 

@@ -5,6 +5,7 @@
 [ext_resource type="PackedScene" uid="uid://c8e1ro7f1laj5" path="res://player/player.tscn" id="3_ts4ud"]
 [ext_resource type="PackedScene" uid="uid://dvl2xtvp1rj0b" path="res://ui/hud.tscn" id="4_ep22m"]
 [ext_resource type="AudioStream" uid="uid://cxh13ybsqc6os" path="res://assets/audio/850263__loudkevin__ocean-185bpmloop.mp3" id="4_jd1fy"]
+[ext_resource type="Script" uid="uid://bkn7v0870msao" path="res://levels/game_camera.gd" id="6_ts4ud"]
 
 [sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_5x0yr"]
 texture = ExtResource("2_ep22m")
@@ -90,6 +91,10 @@ sources/5 = SubResource("TileSetAtlasSource_5x0yr")
 [node name="LevelBase" type="Node2D" unique_id=627732271]
 script = ExtResource("1_da5si")
 
+[node name="GameCamera" type="Camera2D" parent="." unique_id=117155028]
+zoom = Vector2(1.5, 1.5)
+script = ExtResource("6_ts4ud")
+
 [node name="Layer0" type="TileMapLayer" parent="." unique_id=1294914884 groups=["tilemap"]]
 tile_set = SubResource("TileSet_hsoud")
 
@@ -124,7 +129,7 @@ parameters/looping = false
 collision_layer = 8
 collision_mask = 2
 
-[node name="AllBounds" type="Node2D" parent="." unique_id=763481569]
+[node name="CameraZones" type="Node2D" parent="." unique_id=763481569]
 
 [node name="KillZone" type="Area2D" parent="." unique_id=1328392638]
 collision_layer = 0

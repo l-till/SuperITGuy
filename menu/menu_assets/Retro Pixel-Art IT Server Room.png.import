@@ -3,15 +3,15 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://b2gu5qsi4stj0"
-path="res://.godot/imported/Retro Pixel-Art IT Server Room.png-66a172fc4962514226426f6ac1b9082d.ctex"
+path="res://.godot/imported/Retro Pixel-Art IT Server Room.png-b2759abf9b0f7314bf5c29e0744f8e7f.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/Retro Pixel-Art IT Server Room.png"
-dest_files=["res://.godot/imported/Retro Pixel-Art IT Server Room.png-66a172fc4962514226426f6ac1b9082d.ctex"]
+source_file="res://menu/menu_assets/Retro Pixel-Art IT Server Room.png"
+dest_files=["res://.godot/imported/Retro Pixel-Art IT Server Room.png-b2759abf9b0f7314bf5c29e0744f8e7f.ctex"]
 
 [params]
 

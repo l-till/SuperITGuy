@@ -1,6 +1,6 @@
 [gd_scene format=3 uid="uid://m14eqliev7ve"]
 
-[ext_resource type="Script" uid="uid://cu30tdgw0fr4u" path="res://ui/intro.gd" id="1_1cctr"]
+[ext_resource type="Script" uid="uid://cu30tdgw0fr4u" path="res://menu/intro.gd" id="1_1cctr"]
 [ext_resource type="FontFile" uid="uid://d117vdibr588y" path="res://assets/Kenney Thick.ttf" id="2_8k8jw"]
 
 [sub_resource type="LabelSettings" id="LabelSettings_av6w5"]

@@ -183,13 +183,6 @@ libraries/ = SubResource("AnimationLibrary_i1e8y")
 position = Vector2(0, -14)
 shape = SubResource("CapsuleShape2D_8fclg")
 
-[node name="Camera2D" type="Camera2D" parent="." unique_id=368826896]
-position = Vector2(0, -15)
-zoom = Vector2(1.5, 1.5)
-limit_left = 0
-limit_top = 0
-limit_bottom = 240
-
 [node name="RemoteTransform2D" type="RemoteTransform2D" parent="." unique_id=1686912592]
 
 [node name="JumpSound" type="AudioStreamPlayer" parent="." unique_id=7650180]

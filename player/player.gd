@@ -14,12 +14,14 @@ const BIG_SCALE = Vector2(1.25, 1.25)
 @export var gravity = 750
 @export var run_speed = 150
 @export var jump_speed = -300
-@export var max_jumps = 1
+@export var max_jumps = 2
 @export var double_jump_factor = 1.5
-
+@export var wall_jump_speed_x = 250.0
+@export var wall_jump_speed_y = -300.0
+@export var wall_coyote_time = 0.15
 
 # enums and variables
-enum {IDLE, RUN, JUMP, HURT, DEAD, CLIMB}
+enum {IDLE, RUN, JUMP, DASH, HURT, DEAD}
 var state = IDLE
 var life = 3: set = set_life
 var jump_count = 0
@@ -75,8 +77,8 @@ func get_input():
 	var right = Input.is_action_pressed("right")
 	var left = Input.is_action_pressed("left")
 	var jump = Input.is_action_just_pressed("jump")
-	var up = Input.is_action_pressed("up")
-	var down = Input.is_action_pressed("down")
+#	var up = Input.is_action_pressed("up")
+#	var down = Input.is_action_pressed("down")
 	
 	
 	# movement occurs in all states

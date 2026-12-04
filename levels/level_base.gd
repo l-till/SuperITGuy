@@ -13,8 +13,6 @@ var item_scenes = {
 	"cookie": load("res://items/cookie.tscn"),
 	"life": load("res://items/life.tscn")
 	}
-@onready var camera = $Player/Camera2D
-@onready var bounds = $CameraBounds
 
 #
 func _ready():
@@ -23,6 +21,7 @@ func _ready():
 	spawn_items()
 #	spawn_dangers()
 	var rt = $Player/RemoteTransform2D
+	rt.remote_path = $GameCamera.get_path()
 	score_changed.connect($CanvasLayer/HUD.update_score)
 	$CanvasLayer/HUD.update_score(score)
 
