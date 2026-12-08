@@ -17,13 +17,24 @@ var item_scenes = {
 #
 func _ready():
 	$Items.hide()
-	$Player.reset($SpawnPoint.position)
-	spawn_items()
-#	spawn_dangers()
+	var player = $Player
+#	player.reset($SpawnPoint.position)
+	if GameState.spawn_door_tag != null:
+		_on_level_spawn(GameState.spawn_door_tag)
+	GameState.lives_changed.connect($CanvasLayer/HUD.update_lives)
 	var rt = $Player/RemoteTransform2D
 	rt.remote_path = $GameCamera.get_path()
 	score_changed.connect($CanvasLayer/HUD.update_score)
-	$CanvasLayer/HUD.update_score(score)
+#	$CanvasLayer/HUD.update_lives($Player.lives) 
+#	$CanvasLayer/HUD.update_score(score)
+	spawn_items()
+#	spawn_dangers()
+
+#
+func _on_level_spawn(destination_tag: String):
+	var door_path = "Doors/Door_" + destination_tag
+	var door = get_node(door_path) as Door
+	GameState.trigger_player_spawn(door.spawn.global_position, door.spawn_direction)
 
 #
 func spawn_items():
@@ -65,13 +76,13 @@ func set_score(value):
 	score = value
 	score_changed.emit(score)
 
-#
+# item pickups
 func _on_item_picked_up(type):
 	match type:
 		"floppy":
 			score += 1
 		"cookie":
-			$Player.grow()
+			pass
 		"life":
 			GameState.lives += 1
 
@@ -81,14 +92,16 @@ func _on_item_picked_up(type):
 #	await $Door/AnimationPlayer.animation_finished
 #	GameState.next_level()
 
-#
+# lose life on death
 func _on_player_died():
 	GameState.lose_life()
 
+# kill zone for pits
 func _on_kill_zone_body_entered(body):
 	if body.is_in_group("player"):
 		body.die()
 
+# old level goal use for checkpoints?
 func _on_goal_body_entered(body):
 	if body.is_in_group("player"):
 		$Goal/CollisionShape2D.set_deferred("disabled", true)

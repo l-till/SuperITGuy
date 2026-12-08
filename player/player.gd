@@ -1,5 +1,6 @@
 # player.gd
 extends CharacterBody2D
+class_name Player
 
 # signals
 signal life_changed
@@ -7,113 +8,165 @@ signal died
 
 # constants
 const BIG_SCALE = Vector2(1.25, 1.25)
-@onready var sprite_base_pos = $Sprite2D.position
-@onready var shape_base_pos = $CollisionShape2D.position
 
-# export variables
+# enums
+enum PlayerState {IDLE, RUN, JUMP, DASH, HURT, DEAD}
+
+# base movement vaiables
 @export var gravity = 750
 @export var run_speed = 150
 @export var jump_speed = -300
 @export var max_jumps = 2
 @export var double_jump_factor = 1.5
+
+# wall jump variables
 @export var wall_jump_speed_x = 250.0
 @export var wall_jump_speed_y = -300.0
 @export var wall_coyote_time = 0.15
 
-# enums and variables
-enum {IDLE, RUN, JUMP, DASH, HURT, DEAD}
-var state = IDLE
-var life = 3: set = set_life
+# debug variables
+@export var enable_debug_cheats = true
+@export var debug_fly_speed = 300.0
+var debug_invincible = false
+var debug_fly = false
+
+# misc variables
+var player_state = PlayerState.IDLE
 var jump_count = 0
-var is_dead = false
 var invincible = false
+var wall_coyote_timer: float = 0.0
+var last_wall_direction: int = 0
 
+# sets the players live
+func get_lives() -> int:
+	return GameState.lives
 
-# sets the players life
-func set_life(value):
-	life = value
-	life_changed.emit(life)
-	if life <= 0:
-		change_state(DEAD)
-
+# sets player health
+func get_health() -> int:
+	return GameState.health
 
 # ready function
 func _ready():
-	change_state(IDLE)
+	change_state(PlayerState.IDLE)
 
+# debug input
+func _unhandled_input(event):
+	if not enable_debug_cheats:
+		return
+	# toggle invincibility
+	if event.is_action_pressed("debug_toggle_invincible") and not event.is_echo():
+		debug_invincible = !debug_invincible
+		print("Debug Invincibility: ", debug_invincible)
+	# toggle fly / noclip
+	if event.is_action_pressed("debug_toggle_fly") and not event.is_echo():
+		debug_fly = !debug_fly
+		# disable or restore player collision
+		$CollisionShape2D.set_deferred("disabled", debug_fly)
+		velocity = Vector2.ZERO
+		print("Debug Fly: ", debug_fly)
+		# restore a normal movement state
+		if not debug_fly and player_state != PlayerState.DEAD:
+			if is_on_floor():
+				change_state(PlayerState.IDLE)
+			else:
+				change_state(PlayerState.JUMP)
 
 # handles character state
 func change_state(new_state):
-	state = new_state
-	match state:
-		IDLE:
+	if player_state == new_state:
+		return
+	player_state = new_state
+	
+	match player_state:
+		PlayerState.IDLE:
 			$AnimationPlayer.play("idle")
-		RUN:
+		PlayerState.RUN:
 			$AnimationPlayer.play("run")
-		HURT:
-			$AnimationPlayer.play("hurt")
-			velocity.y = -200
-			velocity.x = -100 * sign(velocity.x)
-			life -= 1
-			await get_tree().create_timer(0.5).timeout
-			change_state(IDLE)
-			if life <= 0:
-				change_state(DEAD)
-		JUMP:
+		PlayerState.JUMP:
 			$AnimationPlayer.play("jump_up")
 			jump_count = 1
-		DEAD:
+		PlayerState.DASH:
+			pass
+		PlayerState.HURT:
+			$AnimationPlayer.play("hurt")
+		PlayerState.DEAD:
 			died.emit()
 			hide()
 
 
 #
 func get_input():
-	# no movement if hurt
-	if state == DEAD:
+	if player_state in [PlayerState.DEAD, PlayerState.HURT]:
 		return
 	
-	# gets input
 	var right = Input.is_action_pressed("right")
 	var left = Input.is_action_pressed("left")
 	var jump = Input.is_action_just_pressed("jump")
-#	var up = Input.is_action_pressed("up")
-#	var down = Input.is_action_pressed("down")
 	
-	
-	# movement occurs in all states
 	velocity.x = 0
 	if right:
 		velocity.x += run_speed
 		$Sprite2D.flip_h = false
+		$Dust.position = Vector2(-8, -10)
 	if left:
 		velocity.x -= run_speed
 		$Sprite2D.flip_h = true
+		$Dust.position = Vector2(8, -10)
 	
-	# double jump
-	if jump and state == JUMP and jump_count < max_jumps and jump_count > 0:
-		$JumpSound.play()
-		$AnimationPlayer.play("jump_up")
-		velocity.y = jump_speed / double_jump_factor
-		jump_count += 1
-	
-	# only allow jumping when on the ground
-	if jump and is_on_floor():
-		change_state(JUMP)
-		$JumpSound.play()
-		velocity.y = jump_speed
+	if jump:
+		if wall_jump():
+			pass
+		elif is_on_floor():
+			change_state(PlayerState.JUMP)
+			$JumpSound.play()
+			velocity.y = jump_speed
+		elif player_state == PlayerState.JUMP and jump_count < max_jumps and jump_count > 0:
+			$AnimationPlayer.play("jump_up")
+			$Dust.emitting = true
+			velocity.y = jump_speed / double_jump_factor
+			jump_count += 1
 	
 	# IDLE transitions to RUN when moving
-	if state == IDLE and velocity.x != 0:
-		change_state(RUN)
+	if player_state == PlayerState.IDLE and velocity.x != 0:
+		change_state(PlayerState.RUN)
 	
 	# RUN transitions to IDLE when standing still
-	if state == RUN and velocity.x == 0:
-		change_state(IDLE)
+	if player_state == PlayerState.RUN and velocity.x == 0:
+		change_state(PlayerState.IDLE)
 	
 	# transition to JUMP when in the air
-	if state in [IDLE, RUN] and !is_on_floor():
-		change_state(JUMP)
+	if player_state in [PlayerState.IDLE, PlayerState.RUN] and !is_on_floor():
+		change_state(PlayerState.JUMP)
+
+# wall jump
+func wall_jump() -> bool:
+	# touching a wall
+	if is_on_wall():
+		last_wall_direction = sign(get_wall_normal().x)
+		velocity.x = wall_jump_speed_x * last_wall_direction
+		velocity.y = wall_jump_speed_y
+		wall_coyote_timer = 0.0
+		change_state(PlayerState.JUMP)
+		$JumpSound.play()
+		return true
+	# just left wall
+	if wall_coyote_timer > 0.0 and last_wall_direction != 0 and not is_on_floor():
+		velocity.x = wall_jump_speed_x * last_wall_direction
+		velocity.y = wall_jump_speed_y
+		wall_coyote_timer = 0.0
+		change_state(PlayerState.JUMP)
+		$JumpSound.play()
+		return true
+	return false
+
+# tracks wall contact and coyote time
+func update_wall_state(delta):
+	if is_on_wall():
+		last_wall_direction = sign(get_wall_normal().x)
+		wall_coyote_timer = wall_coyote_time
+	else:
+		wall_coyote_timer -= delta
+		wall_coyote_timer = max(wall_coyote_timer, 0.0)
 
 # checks for interaction with blocks
 func _check_block_hits() -> void:
@@ -127,88 +180,85 @@ func _check_block_hits() -> void:
 
 #
 func _physics_process(delta):
-	velocity.y += gravity * delta
-	get_input()
-	#
-	move_and_slide()
-	#
-	_check_block_hits()
-	#
-	if state == DEAD:
+	if player_state == PlayerState.DEAD:
 		return
+	
+	# DEBUG FLY / NOCLIP
+	if debug_fly:
+		var fly_input = Input.get_vector("left", "right", "up", "down")
+		velocity = fly_input * debug_fly_speed
+		move_and_slide()
+		return
+	
+	velocity.y += gravity * delta
+	update_wall_state(delta)
+	get_input()
+	move_and_slide()
+	_check_block_hits()
+	
 	for i in get_slide_collision_count():
 		var collision = get_slide_collision(i)
 		if collision.get_collider().is_in_group("danger"):
-			hurt()
-		if collision.get_collider().is_in_group("enemies"):
-			if collision.get_normal().y < -0.7:
-				collision.get_collider().take_damage()
-				velocity.y = -200
-			else:
-				hurt()
-	#
-	if state == JUMP and is_on_floor():
-		change_state(IDLE)
+			die()
+			return
+	# landing
+	if player_state == PlayerState.JUMP and is_on_floor():
+		if velocity.x != 0:
+			change_state(PlayerState.RUN)
+		else:
+			change_state(PlayerState.IDLE)
 		$Dust.emitting = true
 		jump_count = 0
-	if state == JUMP and velocity.y > 0:
-		$AnimationPlayer.play("jump_down")
-
-# Grow with cookie
-func grow():
-	if GameState.is_big:
-		return
-	GameState.is_big = true
-	_apply_size()
-
-# Shrink if hurt
-func shrink():
-	GameState.is_big = false
-	_apply_size()
-	_start_invincibility()
+	
+	# falling animation
+	if player_state == PlayerState.JUMP and velocity.y > 0:
+		if $AnimationPlayer.current_animation != "jump_down":
+			$AnimationPlayer.play("jump_down")
 
 # resets the game
 func reset(pos):
 	position = pos
-	is_dead = false
-	_apply_size()
-
-# Brief invicibility after getting hurt
-func _start_invincibility():
-	invincible = true
-	var tween = create_tween().set_loops(10)
-	tween.tween_property($Sprite2D, "modulate:a", 0.3, 0.1)
-	tween.tween_property($Sprite2D, "modulate:a", 1.0, 0.1)
-	await tween.finished
-	$Sprite2D.modulate.a = 1.0
+	velocity = Vector2.ZERO
+	jump_count = 0
+	wall_coyote_timer = 0.0
+	last_wall_direction = 0
 	invincible = false
-
-# sets size
-func _apply_size(animate := true):
-	var s = BIG_SCALE if GameState.is_big else Vector2.ONE
-	if animate:
-		var tween = create_tween().set_parallel(true)
-		tween.tween_property($Sprite2D, "scale", s, 0.15)
-		tween.tween_property($Sprite2D, "position", sprite_base_pos * s, 0.15)
-		tween.tween_property($CollisionShape2D, "scale", s, 0.15)
-		tween.tween_property($CollisionShape2D, "position", shape_base_pos * s, 0.15)
-	else:
-		$Sprite2D.scale = s
-		$Sprite2D.position = sprite_base_pos * s
-		$CollisionShape2D.scale = s
-		$CollisionShape2D.position = shape_base_pos * s
+	debug_fly = false
+	$CollisionShape2D.set_deferred("disabled", false)
+	$Sprite2D.show()
+	$Sprite2D.flip_h = false
+	show()
+	change_state(PlayerState.IDLE)
 
 # player hurt
-func hurt():
-	if invincible or is_dead:
+func hurt(hurt_amount: int):
+	if invincible or debug_invincible or player_state == PlayerState.DEAD:
 		return
 	invincible = true
-	if GameState.is_big:
-		shrink()
-	else:
+	GameState.health -= hurt_amount
+	if GameState.health <= 0:
 		die()
-
-func die():
-	if is_dead:
 		return
-	change_state(DEAD)
+	# knockback
+	var knockback_direction = -1 if not $Sprite2D.flip_h else 1
+	velocity.x = 100 * knockback_direction
+	velocity.y = -200
+	change_state(PlayerState.HURT)
+	# hurt animation / knockback duration
+	await get_tree().create_timer(0.5).timeout
+	if player_state != PlayerState.DEAD:
+		velocity.x = 0
+		if is_on_floor():
+			change_state(PlayerState.IDLE)
+		else:
+			change_state(PlayerState.JUMP)
+	# remaining invincibility time
+	await get_tree().create_timer(0.5).timeout
+	if player_state != PlayerState.DEAD:
+		invincible = false
+
+# player dies
+func die():
+	if player_state == PlayerState.DEAD:
+		return
+	change_state(PlayerState.DEAD)

@@ -1,8 +1,8 @@
-[gd_scene format=3 uid="uid://c8e1ro7f1laj5"]
+[gd_scene format=3 uid="uid://dwdsxnshxp2iv"]
 
-[ext_resource type="Script" uid="uid://k4bhgwh3qrd6" path="res://player/player.gd" id="1_yrjy7"]
-[ext_resource type="Texture2D" uid="uid://dyibjnhcc7owd" path="res://player/ITGuy.png" id="2_btcbx"]
-[ext_resource type="AudioStream" uid="uid://dafrtcogfsn7n" path="res://assets/audio/720106__baggonotes__player_jump1.wav" id="3_3phxu"]
+[ext_resource type="Script" uid="uid://cthacp7k064tx" path="res://player/player.gd" id="1_g1dw6"]
+[ext_resource type="Texture2D" uid="uid://dyibjnhcc7owd" path="res://player/ITGuy.png" id="2_yw30f"]
+[ext_resource type="AudioStream" uid="uid://dafrtcogfsn7n" path="res://assets/audio/720106__baggonotes__player_jump1.wav" id="3_qjkh3"]
 
 [sub_resource type="Animation" id="Animation_34wme"]
 length = 0.001
@@ -164,14 +164,14 @@ colors = PackedColorArray(0.53887, 0.543259, 0.592151, 1, 0.882709, 0.885495, 0.
 [node name="Player" type="CharacterBody2D" unique_id=1100637755 groups=["player"]]
 collision_layer = 2
 collision_mask = 5
-script = ExtResource("1_yrjy7")
-gravity = 725
-jump_speed = -325
+script = ExtResource("1_g1dw6")
 metadata/_edit_group_ = true
+
+[node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="." unique_id=1236499434 groups=["player"]]
 
 [node name="Sprite2D" type="Sprite2D" parent="." unique_id=286778008]
 position = Vector2(0, 5)
-texture = ExtResource("2_btcbx")
+texture = ExtResource("2_yw30f")
 offset = Vector2(0, -21)
 hframes = 15
 frame = 7
@@ -186,7 +186,7 @@ shape = SubResource("CapsuleShape2D_8fclg")
 [node name="RemoteTransform2D" type="RemoteTransform2D" parent="." unique_id=1686912592]
 
 [node name="JumpSound" type="AudioStreamPlayer" parent="." unique_id=7650180]
-stream = ExtResource("3_3phxu")
+stream = ExtResource("3_qjkh3")
 
 [node name="BoostSound" type="AudioStreamPlayer" parent="." unique_id=1538476925]
 
