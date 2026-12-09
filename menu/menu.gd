@@ -7,7 +7,7 @@ func _ready() -> void:
 
 #
 func _on_play_pressed() -> void:
-	get_tree().change_scene_to_file("res://main/main.tscn")
+	get_tree().change_scene_to_file("res://menu/intro.tscn")
 
 #
 func _on_controls_pressed() -> void:

@@ -17,13 +17,13 @@ var item_scenes = {
 #
 func _ready():
 	$Items.hide()
-	var player = $Player
+	#var player = $Player
 #	player.reset($SpawnPoint.position)
 	if GameState.spawn_door_tag != null:
 		_on_level_spawn(GameState.spawn_door_tag)
 	GameState.lives_changed.connect($CanvasLayer/HUD.update_lives)
-	var rt = $Player/RemoteTransform2D
-	rt.remote_path = $GameCamera.get_path()
+	#var rt = $Player/RemoteTransform2D
+	#rt.remote_path = $GameCamera.get_path()
 	score_changed.connect($CanvasLayer/HUD.update_score)
 #	$CanvasLayer/HUD.update_lives($Player.lives) 
 #	$CanvasLayer/HUD.update_score(score)
@@ -102,9 +102,9 @@ func _on_kill_zone_body_entered(body):
 		body.die()
 
 # old level goal use for checkpoints?
-func _on_goal_body_entered(body):
-	if body.is_in_group("player"):
-		$Goal/CollisionShape2D.set_deferred("disabled", true)
-		body.set_physics_process(false)
-		await get_tree().create_timer(.5).timeout
-		GameState.next_level()
+#func _on_goal_body_entered(body):
+#	if body.is_in_group("player"):
+#		$Goal/CollisionShape2D.set_deferred("disabled", true)
+#		body.set_physics_process(false)
+#		await get_tree().create_timer(.5).timeout
+#		GameState.next_level()

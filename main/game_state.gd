@@ -14,9 +14,9 @@ const START_HEALTH = 100
 const title_screen = "res://main/title.tscn"
 const game_over_screen = "res://main/game_over.tscn"
 const win_screen = "res://main/win.tscn"
-#const scene_1a = preload("res://levels/1a.tscn")
-#const scene_1b = preload("res://levels/1b.tscn")
-#const scene_1c = preload("res://levels/1c.tscn")
+const scene_1a = preload("res://levels/1a.tscn")
+const scene_1b = preload("res://levels/1b.tscn")
+const scene_1c = preload("res://levels/1c.tscn")
 const scene_1d = preload("res://levels/1d.tscn")
 
 # MUSIC CONSTANTS
@@ -100,12 +100,12 @@ func go_to_level(level_tag, destination_tag):
 	var scene_to_load
 	
 	match level_tag:
-#		"1a":
-#			scene_to_load = scene_1a
-#		"1b":
-#			scene_to_load = scene_1b
-#		"1c":
-#			scene_to_load = scene_1c
+		"1a":
+			scene_to_load = scene_1a
+		"1b":
+			scene_to_load = scene_1b
+		"1c":
+			scene_to_load = scene_1c
 		"1d":
 			scene_to_load = scene_1d
 

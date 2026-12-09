@@ -3,11 +3,11 @@
 [ext_resource type="PackedScene" uid="uid://dp5b86lku6upo" path="res://levels/level_base.tscn" id="1_7jct4"]
 [ext_resource type="PackedScene" uid="uid://c2tptqnx47jgi" path="res://items/door.tscn" id="2_ahxj5"]
 
-[sub_resource type="RectangleShape2D" id="RectangleShape2D_wv1g5"]
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_ahxj5"]
 resource_local_to_scene = true
 size = Vector2(20, 48)
 
-[sub_resource type="RectangleShape2D" id="RectangleShape2D_njciu"]
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_wv1g5"]
 resource_local_to_scene = true
 size = Vector2(20, 48)
 
@@ -27,7 +27,7 @@ spawn_direction = "right"
 
 [node name="CollisionShape2D" parent="Doors/Door_W" index="0" unique_id=123275524]
 position = Vector2(0, -14)
-shape = SubResource("RectangleShape2D_wv1g5")
+shape = SubResource("RectangleShape2D_ahxj5")
 
 [node name="Spawn" parent="Doors/Door_W" index="1" unique_id=418582168]
 position = Vector2(33, 8)
@@ -40,7 +40,7 @@ spawn_direction = "left"
 
 [node name="CollisionShape2D" parent="Doors/Door_E" index="0" unique_id=123275524]
 position = Vector2(0, -14)
-shape = SubResource("RectangleShape2D_njciu")
+shape = SubResource("RectangleShape2D_wv1g5")
 
 [node name="Spawn" parent="Doors/Door_E" index="1" unique_id=418582168]
 position = Vector2(-53, 8)

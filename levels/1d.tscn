@@ -28,7 +28,7 @@ position = Vector2(71, 88)
 shape = SubResource("RectangleShape2D_em20a")
 
 [node name="Door_W" parent="Doors" parent_id_path=PackedInt32Array(100887244) index="0" unique_id=90744966 instance=ExtResource("3_v7u2o")]
-position = Vector2(10, 250)
+position = Vector2(77, 250)
 destination_level_tag = "1C"
 destination_door_tag = "Door_E"
 spawn_direction = "right"

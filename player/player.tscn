@@ -1,6 +1,7 @@
 [gd_scene format=3 uid="uid://dwdsxnshxp2iv"]
 
 [ext_resource type="Script" uid="uid://cthacp7k064tx" path="res://player/player.gd" id="1_g1dw6"]
+[ext_resource type="PackedScene" uid="uid://d0qeuv6qryqnb" path="res://items/buster_shot.tscn" id="2_qjkh3"]
 [ext_resource type="Texture2D" uid="uid://dyibjnhcc7owd" path="res://player/ITGuy.png" id="2_yw30f"]
 [ext_resource type="AudioStream" uid="uid://dafrtcogfsn7n" path="res://assets/audio/720106__baggonotes__player_jump1.wav" id="3_qjkh3"]
 
@@ -162,14 +163,15 @@ offsets = PackedFloat32Array(0.00666667, 0.1, 0.163333, 1)
 colors = PackedColorArray(0.53887, 0.543259, 0.592151, 1, 0.882709, 0.885495, 0.901083, 0.889262, 0.904567, 0.912806, 0.929381, 0.842282, 0.978602, 0.981785, 0.99626, 0)
 
 [node name="Player" type="CharacterBody2D" unique_id=1100637755 groups=["player"]]
-collision_layer = 2
+collision_layer = 3
 collision_mask = 5
 script = ExtResource("1_g1dw6")
+buster_projectile_scene = ExtResource("2_qjkh3")
 metadata/_edit_group_ = true
 
 [node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="." unique_id=1236499434 groups=["player"]]
 
-[node name="Sprite2D" type="Sprite2D" parent="." unique_id=286778008]
+[node name="Sprite2D" type="Sprite2D" parent="." unique_id=286778008 groups=["player"]]
 position = Vector2(0, 5)
 texture = ExtResource("2_yw30f")
 offset = Vector2(0, -21)

@@ -7,7 +7,6 @@ signal life_changed
 signal died
 
 # constants
-const BIG_SCALE = Vector2(1.25, 1.25)
 
 # enums
 enum PlayerState {IDLE, RUN, JUMP, DASH, HURT, DEAD}
@@ -30,23 +29,33 @@ enum PlayerState {IDLE, RUN, JUMP, DASH, HURT, DEAD}
 var debug_invincible = false
 var debug_fly = false
 
+# buster variables
+@export var buster_projectile_scene: PackedScene
+@export var buster_charge_time = 0.75
+@export var buster_max_charge_time = 1.5
+@export var buster_cooldown = 0.12
+var is_charging_buster = false
+var buster_charge = 0.0
+
 # misc variables
 var player_state = PlayerState.IDLE
 var jump_count = 0
 var invincible = false
 var wall_coyote_timer: float = 0.0
 var last_wall_direction: int = 0
+var is_shooting = false
 
-# sets the players live
+# gets the players live
 func get_lives() -> int:
 	return GameState.lives
 
-# sets player health
+# gets player health
 func get_health() -> int:
 	return GameState.health
 
 # ready function
 func _ready():
+	GameState.on_trigger_player_spawn.connect(_on_spawn)
 	change_state(PlayerState.IDLE)
 
 # debug input
@@ -77,6 +86,9 @@ func change_state(new_state):
 		return
 	player_state = new_state
 	
+	#if is_shooting:
+	#	return
+	
 	match player_state:
 		PlayerState.IDLE:
 			$AnimationPlayer.play("idle")
@@ -92,7 +104,6 @@ func change_state(new_state):
 		PlayerState.DEAD:
 			died.emit()
 			hide()
-
 
 #
 func get_input():
@@ -179,6 +190,47 @@ func _check_block_hits() -> void:
 			break
 
 #
+# Handles buster input
+func update_buster(delta):
+	if player_state in [PlayerState.HURT, PlayerState.DEAD]:
+		cancel_buster_charge()
+		return
+	buster_cooldown = max(buster_cooldown - delta, 0.0)
+	if Input.is_action_just_pressed("attack"):
+		is_charging_buster = true
+		buster_charge = 0.0
+		is_shooting = true
+	if is_charging_buster and Input.is_action_pressed("attack"):
+		buster_charge = min(
+			buster_charge + delta,
+			buster_max_charge_time
+		)
+	if is_charging_buster and Input.is_action_just_released("attack"):
+		if buster_charge >= buster_charge_time:
+			fire_buster(true)
+		else:
+			fire_buster(false)
+		is_charging_buster = false
+		buster_charge = 0.0
+
+# Fires a buster projectile
+func fire_buster(charged: bool):
+	if buster_projectile_scene == null:
+		push_warning("Buster projectile scene has not been assigned!")
+		return
+	var shot = buster_projectile_scene.instantiate()
+	var direction = -1 if $Sprite2D.flip_h else 1
+	shot.direction = direction
+	shot.charged = charged
+	get_tree().current_scene.add_child(shot)
+	shot.global_position = global_position + Vector2(16 * direction, -16)
+
+#
+func cancel_buster_charge():
+	is_charging_buster = false
+	buster_charge = 0.0
+
+#
 func _physics_process(delta):
 	if player_state == PlayerState.DEAD:
 		return
@@ -190,6 +242,7 @@ func _physics_process(delta):
 		move_and_slide()
 		return
 	
+	update_buster(delta)
 	velocity.y += gravity * delta
 	update_wall_state(delta)
 	get_input()
@@ -214,6 +267,12 @@ func _physics_process(delta):
 	if player_state == PlayerState.JUMP and velocity.y > 0:
 		if $AnimationPlayer.current_animation != "jump_down":
 			$AnimationPlayer.play("jump_down")
+
+# spawn
+func _on_spawn(position: Vector2, direction: String):
+	global_position = position
+	$AnimatedSprite2D.play("idle" + direction)
+	$AnimatedSprite2D.stop()
 
 # resets the game
 func reset(pos):
@@ -261,4 +320,7 @@ func hurt(hurt_amount: int):
 func die():
 	if player_state == PlayerState.DEAD:
 		return
+	is_charging_buster = false
+	is_shooting = false
+	buster_charge = 0.0
 	change_state(PlayerState.DEAD)
