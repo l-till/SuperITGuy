@@ -91,11 +91,20 @@ func change_state(new_state):
 	
 	match player_state:
 		PlayerState.IDLE:
-			$AnimationPlayer.play("idle")
+			if is_shooting:
+				$AnimatedSprite2D.play("idle_buster")
+			if not is_shooting:
+				$AnimatedSprite2D.play("idle")
 		PlayerState.RUN:
-			$AnimationPlayer.play("run")
+			if is_shooting:
+				$AnimatedSprite2D.play("run_buster")
+			if not is_shooting:
+				$AnimatedSprite2D.play("run")
 		PlayerState.JUMP:
-			$AnimationPlayer.play("jump_up")
+			if is_shooting:
+				$AnimatedSprite2D.play("jump_up_buster")
+			if not is_shooting:
+				$AnimatedSprite2D.play("jump_up")
 			jump_count = 1
 		PlayerState.DASH:
 			pass
@@ -117,11 +126,11 @@ func get_input():
 	velocity.x = 0
 	if right:
 		velocity.x += run_speed
-		$Sprite2D.flip_h = false
+		$AnimatedSprite2D.flip_h = false
 		$Dust.position = Vector2(-8, -10)
 	if left:
 		velocity.x -= run_speed
-		$Sprite2D.flip_h = true
+		$AnimatedSprite2D.flip_h = true
 		$Dust.position = Vector2(8, -10)
 	
 	if jump:
@@ -132,7 +141,10 @@ func get_input():
 			$JumpSound.play()
 			velocity.y = jump_speed
 		elif player_state == PlayerState.JUMP and jump_count < max_jumps and jump_count > 0:
-			$AnimationPlayer.play("jump_up")
+			if is_shooting:
+				$AnimatedSprite2D.play("jump_up_buster")
+			if not is_shooting:
+				$AnimatedSprite2D.play("jump_up")
 			$Dust.emitting = true
 			velocity.y = jump_speed / double_jump_factor
 			jump_count += 1
@@ -219,7 +231,7 @@ func fire_buster(charged: bool):
 		push_warning("Buster projectile scene has not been assigned!")
 		return
 	var shot = buster_projectile_scene.instantiate()
-	var direction = -1 if $Sprite2D.flip_h else 1
+	var direction = -1 if $AnimatedSprite2D.flip_h else 1
 	shot.direction = direction
 	shot.charged = charged
 	get_tree().current_scene.add_child(shot)
@@ -265,8 +277,12 @@ func _physics_process(delta):
 	
 	# falling animation
 	if player_state == PlayerState.JUMP and velocity.y > 0:
-		if $AnimationPlayer.current_animation != "jump_down":
-			$AnimationPlayer.play("jump_down")
+		if is_shooting:
+			if $AnimatedSprite2D.animation != "jump_down_buster":
+				$AnimatedSprite2D.play("jump_down_buster")
+		if not is_shooting:
+			if $AnimatedSprite2D.animation != "jump_down":
+					$AnimatedSprite2D.play("jump_down")
 
 # spawn
 func _on_spawn(position: Vector2, direction: String):
@@ -284,8 +300,8 @@ func reset(pos):
 	invincible = false
 	debug_fly = false
 	$CollisionShape2D.set_deferred("disabled", false)
-	$Sprite2D.show()
-	$Sprite2D.flip_h = false
+	$AnimatedSprite2D.show()
+	$AnimatedSprite2D.flip_h = false
 	show()
 	change_state(PlayerState.IDLE)
 
@@ -299,7 +315,7 @@ func hurt(hurt_amount: int):
 		die()
 		return
 	# knockback
-	var knockback_direction = -1 if not $Sprite2D.flip_h else 1
+	var knockback_direction = -1 if not $AnimatedSprite2D.flip_h else 1
 	velocity.x = 100 * knockback_direction
 	velocity.y = -200
 	change_state(PlayerState.HURT)
