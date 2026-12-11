@@ -11,6 +11,7 @@
 texture = ExtResource("2_ep22m")
 17:6/next_alternative_id = 4
 17:6/0 = 0
+17:6/0/physics_layer_0/polygon_0/points = PackedVector2Array(-8, -8, 8, -8, 8, 8, -8, 8)
 17:6/0/custom_data_1 = "cookie"
 17:6/1 = 1
 17:6/1/custom_data_0 = "floppy"

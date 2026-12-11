@@ -12,38 +12,38 @@ signal died
 enum PlayerState {IDLE, RUN, JUMP, DASH, HURT, DEAD}
 
 # base movement vaiables
-@export var gravity = 750
-@export var run_speed = 150
-@export var jump_speed = -300
-@export var max_jumps = 2
-@export var double_jump_factor = 1.5
+@export var gravity: float = 750.0
+@export var run_speed: float = 150
+@export var jump_speed: float = -300
+@export var max_jumps: int = 2
+@export var double_jump_factor: float = 1.5
 
 # wall jump variables
-@export var wall_jump_speed_x = 250.0
-@export var wall_jump_speed_y = -300.0
-@export var wall_coyote_time = 0.15
+@export var wall_jump_speed_x: float = 250.0
+@export var wall_jump_speed_y: float = -300.0
+@export var wall_coyote_time: float = 0.15
 
 # debug variables
-@export var enable_debug_cheats = true
-@export var debug_fly_speed = 300.0
-var debug_invincible = false
-var debug_fly = false
+@export var enable_debug_cheats: bool = true
+@export var debug_fly_speed: float = 300.0
+var debug_invincible: bool = false
+var debug_fly: bool = false
 
 # buster variables
 @export var buster_projectile_scene: PackedScene
-@export var buster_charge_time = 0.75
-@export var buster_max_charge_time = 1.5
-@export var buster_cooldown = 0.12
-var is_charging_buster = false
-var buster_charge = 0.0
+@export var buster_max_charge_time: float = 2.0
+@export var buster_cooldown: float = 0.12
+var buster_charge: float = 0.0
+var buster_cooldown_timer: float = 0.0
+var is_charging_buster: bool = false
+var is_shooting: bool = false
 
 # misc variables
 var player_state = PlayerState.IDLE
-var jump_count = 0
-var invincible = false
+var jump_count: int = 0
+var invincible: bool = false
 var wall_coyote_timer: float = 0.0
 var last_wall_direction: int = 0
-var is_shooting = false
 
 # gets the players live
 func get_lives() -> int:
@@ -57,6 +57,7 @@ func get_health() -> int:
 func _ready():
 	GameState.on_trigger_player_spawn.connect(_on_spawn)
 	change_state(PlayerState.IDLE)
+	$Sprite2D.hide()
 
 # debug input
 func _unhandled_input(event):
@@ -86,30 +87,18 @@ func change_state(new_state):
 		return
 	player_state = new_state
 	
-	#if is_shooting:
-	#	return
-	
 	match player_state:
 		PlayerState.IDLE:
-			if is_shooting:
-				$AnimatedSprite2D.play("idle_buster")
-			if not is_shooting:
-				$AnimatedSprite2D.play("idle")
+			$AnimatedSprite2D.play("idle")
 		PlayerState.RUN:
-			if is_shooting:
-				$AnimatedSprite2D.play("run_buster")
-			if not is_shooting:
-				$AnimatedSprite2D.play("run")
+			$AnimatedSprite2D.play("run")
 		PlayerState.JUMP:
-			if is_shooting:
-				$AnimatedSprite2D.play("jump_up_buster")
-			if not is_shooting:
-				$AnimatedSprite2D.play("jump_up")
-			jump_count = 1
+			$AnimatedSprite2D.play("jump_up")
+			jump_count += 1
 		PlayerState.DASH:
 			pass
 		PlayerState.HURT:
-			$AnimationPlayer.play("hurt")
+			$AnimatedSprite2D.play("hurt")
 		PlayerState.DEAD:
 			died.emit()
 			hide()
@@ -127,10 +116,12 @@ func get_input():
 	if right:
 		velocity.x += run_speed
 		$AnimatedSprite2D.flip_h = false
+		$Sprite2D.position.x = 20
 		$Dust.position = Vector2(-8, -10)
 	if left:
 		velocity.x -= run_speed
 		$AnimatedSprite2D.flip_h = true
+		$Sprite2D.position.x = -20
 		$Dust.position = Vector2(8, -10)
 	
 	if jump:
@@ -141,10 +132,7 @@ func get_input():
 			$JumpSound.play()
 			velocity.y = jump_speed
 		elif player_state == PlayerState.JUMP and jump_count < max_jumps and jump_count > 0:
-			if is_shooting:
-				$AnimatedSprite2D.play("jump_up_buster")
-			if not is_shooting:
-				$AnimatedSprite2D.play("jump_up")
+			$AnimatedSprite2D.play("jump_up")
 			$Dust.emitting = true
 			velocity.y = jump_speed / double_jump_factor
 			jump_count += 1
@@ -191,45 +179,34 @@ func update_wall_state(delta):
 		wall_coyote_timer -= delta
 		wall_coyote_timer = max(wall_coyote_timer, 0.0)
 
-# checks for interaction with blocks
-func _check_block_hits() -> void:
-	for i in get_slide_collision_count():
-		var c := get_slide_collision(i)
-		var collider := c.get_collider()
-		# Normal pointing down means we hit something with our head
-		if c.get_normal().is_equal_approx(Vector2.DOWN) and collider.has_method("hit"):
-			collider.hit(self)
-			break
-
-#
 # Handles buster input
-func update_buster(delta):
-	if player_state in [PlayerState.HURT, PlayerState.DEAD]:
-		cancel_buster_charge()
+func update_buster(delta) -> void:
+	if player_state == PlayerState.DEAD: #in [PlayerState.HURT, PlayerState.DEAD]:
 		return
-	buster_cooldown = max(buster_cooldown - delta, 0.0)
+	buster_cooldown_timer = maxf(buster_cooldown_timer - delta, 0.0)
+	
 	if Input.is_action_just_pressed("attack"):
 		is_charging_buster = true
 		buster_charge = 0.0
-		is_shooting = true
-	if is_charging_buster and Input.is_action_pressed("attack"):
-		buster_charge = min(
-			buster_charge + delta,
-			buster_max_charge_time
-		)
-	if is_charging_buster and Input.is_action_just_released("attack"):
-		if buster_charge >= buster_charge_time:
+	if Input.is_action_pressed("attack") and is_charging_buster:
+		buster_charge += delta
+		$Sprite2D.show()
+		if buster_charge < buster_max_charge_time:
+			$AnimationPlayer.play("charging")
+		if buster_charge >= buster_max_charge_time:
+			$AnimationPlayer.queue("charged")
+	if Input.is_action_just_released("attack"):
+		if buster_charge >= buster_max_charge_time:
 			fire_buster(true)
 		else:
 			fire_buster(false)
+		$Sprite2D.hide()
 		is_charging_buster = false
 		buster_charge = 0.0
 
 # Fires a buster projectile
 func fire_buster(charged: bool):
-	if buster_projectile_scene == null:
-		push_warning("Buster projectile scene has not been assigned!")
-		return
+	buster_cooldown_timer = buster_cooldown
 	var shot = buster_projectile_scene.instantiate()
 	var direction = -1 if $AnimatedSprite2D.flip_h else 1
 	shot.direction = direction
@@ -237,10 +214,41 @@ func fire_buster(charged: bool):
 	get_tree().current_scene.add_child(shot)
 	shot.global_position = global_position + Vector2(16 * direction, -16)
 
+
+#	if Input.is_action_just_pressed("attack"):
+#		is_charging_buster = true
+#		buster_charge = 0.0
+#		is_shooting = true
+#	if is_charging_buster and Input.is_action_pressed("attack"):
+#		$AnimationPlayer.play("charging")
+#		await get_tree().create_timer(buster_max_charge_time).timeout
+#		$AnimationPlayer.play("charged")
+#		buster_charge = min(
+#			buster_charge + delta,
+#			buster_max_charge_time
+#		)
+#		
+#	if is_charging_buster and Input.is_action_just_released("attack"):
+#		if buster_charge >= buster_charge_time:
+#			fire_buster(true)
+#		else:
+#			fire_buster(false)
+#		is_charging_buster = false
+#		buster_charge = 0.0
+
+# Fires a buster projectile
+#func fire_buster(charged: bool):
+#	var shot = buster_projectile_scene.instantiate()
+#	var direction = -1 if $AnimatedSprite2D.flip_h else 1
+#	shot.direction = direction
+#	shot.charged = charged
+#	get_tree().current_scene.add_child(shot)
+#	shot.global_position = global_position + Vector2(16 * direction, -16)
+
 #
-func cancel_buster_charge():
-	is_charging_buster = false
-	buster_charge = 0.0
+#func cancel_buster_charge():
+#	is_charging_buster = false
+#	buster_charge = 0.0
 
 #
 func _physics_process(delta):
@@ -259,7 +267,6 @@ func _physics_process(delta):
 	update_wall_state(delta)
 	get_input()
 	move_and_slide()
-	_check_block_hits()
 	
 	for i in get_slide_collision_count():
 		var collision = get_slide_collision(i)
@@ -277,18 +284,13 @@ func _physics_process(delta):
 	
 	# falling animation
 	if player_state == PlayerState.JUMP and velocity.y > 0:
-		if is_shooting:
-			if $AnimatedSprite2D.animation != "jump_down_buster":
-				$AnimatedSprite2D.play("jump_down_buster")
-		if not is_shooting:
 			if $AnimatedSprite2D.animation != "jump_down":
 					$AnimatedSprite2D.play("jump_down")
 
 # spawn
 func _on_spawn(position: Vector2, direction: String):
 	global_position = position
-	$AnimatedSprite2D.play("idle" + direction)
-	$AnimatedSprite2D.stop()
+	$AnimatedSprite2D.play("idle")
 
 # resets the game
 func reset(pos):
@@ -337,6 +339,5 @@ func die():
 	if player_state == PlayerState.DEAD:
 		return
 	is_charging_buster = false
-	is_shooting = false
 	buster_charge = 0.0
 	change_state(PlayerState.DEAD)
